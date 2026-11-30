@@ -33,7 +33,7 @@ EgoSwarm 用多人第一视角的人类协作示范（而非多机器人遥操�
 | 模块 | 说明 | 文件 |
 |------|------|------|
 | 📝 深度阅读 | 问题、方法、实验、局限与个人收获 | [reading-notes.md](reading-notes.md) |
-| 🌐 论文翻译 | 全文中文翻译（待补充） | [translation.md](translation.md) |
+| 🌐 论文翻译 | 摘要、正文（第 1–5 节）与附录 A–D 中文翻译 | [translation.md](translation.md) |
 
 ---
 
