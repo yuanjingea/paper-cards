@@ -6,7 +6,7 @@
 
 | 论文 | 会议/年份 | 原文 | 深度阅读 | 翻译 | 代码 |
 |------|----------|------|---------|------|------|
-| _待补充_ | - | - | - | - | - |
+| [EgoSwarm: Learning Decentralized Robot Swarm Intelligence from Human Swarm Demonstrations](egoswarm/) | arXiv 2026 | [📄 原文](https://arxiv.org/abs/2611.20100) | [📝 深度阅读](egoswarm/reading-notes.md) | [🌐 翻译](egoswarm/translation.md) | - |
 | _待补充_ | - | - | - | - | - |
 | _待补充_ | - | - | - | - | - |
 
