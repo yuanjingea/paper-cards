@@ -40,7 +40,7 @@
 
 | 论文 | 会议/年份 | 原文 | 深度阅读 | 翻译 | 代码 |
 |------|----------|------|---------|------|------|
-| [cosmos-reason1](cards/01-perception/cosmos-reason1) | NeurIPS 2025 | [📄原文](https://arxiv.org/abs/2503.15558) | [📝深度阅读 ](cosmos-reason1/reading-notes.md) | [🌐翻译 ](cosmos-reason1/translation.md) | [💻代码](https://github.com/nvidia-cosmos/cosmos-reason1) |
+| [cosmos-reason1](cards/01-perception/cosmos-reason1) | NeurIPS 2025 | [📄原文](https://arxiv.org/abs/2503.15558) | [📝深度阅读 ](cards/01-perception/cosmos-reason1/reading-notes.md) | [🌐翻译 ](cards/01-perception/cosmos-reason1/translation.md) | [💻代码](https://github.com/nvidia-cosmos/cosmos-reason1) |
 | [MEIA](cards/01-perception/meia-multimodal-embodied-perception-and-interaction-in-unknown-environments/README.md) | arXiv 2024 | [📄 原文](https://arxiv.org/abs/2402.00290) | [📝 深度阅读](cards/01-perception/meia-multimodal-embodied-perception-and-interaction-in-unknown-environments/reading-notes.md) | [🌐 翻译](cards/01-perception/meia-multimodal-embodied-perception-and-interaction-in-unknown-environments/translation.md) | - |
 | _待补充_ | - | - | - | - | - |
 
@@ -100,7 +100,7 @@
 
 | 论文 | 会议/年份 | 原文 | 深度阅读 | 翻译 | 代码 |
 |------|----------|------|---------|------|------|
-| [ScaleNav](./scale-nav/README.md) | arXiv 2026 | [论文原文](https://arxiv.org/abs/2610.25690) | [阅读笔记](./scale-nav/reading-notes.md) | [中文翻译](./scale-nav/translation.md) | [代码](https://github.com/MachEmbodied/ScaleNav) |
+| [ScaleNav](cards/06-navigation/scale-nav/) | arXiv 2026 | [论文原文](https://arxiv.org/abs/2610.25690) | [阅读笔记](cards/06-navigation/scale-nav/reading-notes.md) | [中文翻译](cards/06-navigation/scale-nav/translation.md) | [代码](https://github.com/MachEmbodied/ScaleNav) |
 | [ROAM: Bridging Vision-Language Reasoning and Learned Control for Legged Navigation in the Wild](cards/06-navigation/roam-bridging-vision-language-reasoning-and-learned-control-for-legged-navigation-in-the-wild/) | arXiv 预印本 2026 | [📄 原文](https://arxiv.org/abs/2611.25215) | [📝 深度阅读](cards/06-navigation/roam-bridging-vision-language-reasoning-and-learned-control-for-legged-navigation-in-the-wild/reading-notes.md) | [🌐 翻译](cards/06-navigation/roam-bridging-vision-language-reasoning-and-learned-control-for-legged-navigation-in-the-wild/translation.md) | [💻 代码](https://github.com/leggedrobotics/roam) |
 | _待补充_ | - | - | - | - | - |
 
