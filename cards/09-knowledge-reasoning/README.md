@@ -6,7 +6,7 @@
 
 | 论文 | 会议/年份 | 原文 | 深度阅读 | 翻译 | 代码 |
 |------|----------|------|---------|------|------|
-| _待补充_ | - | - | - | - | - |
+| [Grounded in Imagination: Belief-Guided Embodied Task Planning in Uncertain, Dynamic Environments](grounded-in-imagination-belief-guided-embodied-task-planning-in-uncertain-dynamic-environments/) | arXiv 预印本 2026 | [📄 原文](https://arxiv.org/abs/2611.37955) | [📝 深度阅读](grounded-in-imagination-belief-guided-embodied-task-planning-in-uncertain-dynamic-environments/reading-notes.md) | [🌐 翻译](grounded-in-imagination-belief-guided-embodied-task-planning-in-uncertain-dynamic-environments/translation.md) | - |
 | _待补充_ | - | - | - | - | - |
 | _待补充_ | - | - | - | - | - |
 
