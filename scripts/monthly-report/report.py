@@ -4,6 +4,12 @@
 
 只依赖 Python 标准库 + git 命令。
 
+篇数统计口径（不依赖 commit message 措辞）：
+    以「新增的论文卡片目录」为准，从 git log --name-status 的 A 文件里数，
+    不再用正则截提交标题。论文卡片按 CONTRIBUTING.md 的三件套模板识别：
+    cards/**/README.md 且同目录有 reading-notes.md / translation.md。
+    按目录路径去重，同一篇被 Revert 后重新加回也只算 1 篇。
+
 用法：
     python3 report.py --config config.json --members members.local.json   # 本地调试并推送
     python3 report.py --config config.json --members members.local.json --dry-run   # 只打印不发送
@@ -93,16 +99,19 @@ def prepare_repo(cfg: dict, tmpdir: str) -> Path:
     return target
 
 
-def git_records(repo: Path, start: datetime, end: datetime) -> list[dict]:
-    """返回窗口内的提交，每条带上改动文件及状态（A=新增 / M=修改 / D=删除）。
+def git_records(repo: Path) -> list[dict]:
+    """返回全部分支的全部提交，每条带上改动文件及状态（A=新增 / M=修改 / D=删除）。
 
     篇数只认新增（A），所以必须用 --name-status 而不是 --name-only：
-    大量补充翻译、改格式的提交会碰到很多老论文目录，那些不该算成「新提交了几篇」。
+    补充翻译、改格式、改索引的提交会碰到很多老论文目录，那些不该算成「新提交了几篇」。
+
+    这里一次拉全历史、不做时间过滤，本月窗口统计、历史累计篇数、论文卡片目录
+    识别三者共用同一份数据，口径天然一致。窗口过滤交给 in_window / before。
+    仓库提交量不大（几十到几百条），全历史 name-status 的成本可以忽略。
     """
-    since = (start - timedelta(days=90)).isoformat()
     out = run_git([
         "git", "-C", str(repo), "log", "--all", "--no-merges",
-        f"--since={since}", "--name-status",
+        "--name-status",
         "--pretty=format:@@C@@%ae\x09%an\x09%aI\x09%s",
     ])
 
@@ -137,29 +146,104 @@ def git_records(repo: Path, start: datetime, end: datetime) -> list[dict]:
     if cur:
         records.append(cur)
 
+    return records
+
+
+def in_window(records: list[dict], start: datetime, end: datetime) -> list[dict]:
+    """取 [start, end) 窗口内的提交。"""
     return [r for r in records if start <= r["date"] < end]
+
+
+def before(records: list[dict], end: datetime) -> list[dict]:
+    """取 end 之前的全部提交，用于「截至统计月末」的历史累计。"""
+    return [r for r in records if r["date"] < end]
 
 
 # ---------------------------------------------------------------- 统计
 
 
-def git_subjects(repo: Path, until: datetime) -> list[tuple[str, str, str]]:
-    """取 until 之前的全部提交的 (email, name, subject)，用于统计历史累计篇数。
+# ---------------------------------------------------------------- 论文卡片识别
 
-    只看提交信息，不带文件列表，比 git_records 轻得多；补跑历史月份时
-    until 传当月窗口的右边界，累计值就是「截至那个月末」的数字。
+# 论文卡片按 CONTRIBUTING.md 的模板是三件套：README.md + reading-notes.md + translation.md。
+# 索引页 / 子方向页只有 README.md，不会带这两个文件，据此可把二者干净地区分开。
+CARD_COMPANIONS = ("reading-notes.md", "translation.md")
+
+
+def current_files(repo: Path) -> set[str] | None:
+    """仓库 HEAD 里当前存在的文件路径集合（相对仓库根）。
+
+    用来剔除「为搭骨架新增、随后又删掉」的目录：这类目录在 git 历史里确实是
+    A 新增，但从来没作为真实卡片留下来。建仓初期一次性铺几十个占位目录、
+    当天又删掉的做法会让篇数严重虚高，必须按当前状态过滤掉。
+
+    读不到 HEAD（空仓库、裸仓库异常等）时返回 None，调用方会退回「不过滤」——
+    宁可多算也不要把所有人清零。
     """
-    out = run_git([
-        "git", "-C", str(repo), "log", "--all", "--no-merges",
-        f"--until={until.isoformat()}",
-        "--pretty=format:%ae\x09%an\x09%s",
-    ])
-    rows: list[tuple[str, str, str]] = []
-    for line in out.splitlines():
-        parts = line.split("\t")
-        if len(parts) >= 3:
-            rows.append((parts[0].strip().lower(), parts[1].strip(), "\t".join(parts[2:])))
-    return rows
+    try:
+        out = run_git(["git", "-C", str(repo), "ls-tree", "-r", "--name-only", "HEAD"])
+    except subprocess.CalledProcessError:
+        log("读取仓库 HEAD 失败，本次不做「仅现存卡片」过滤")
+        return None
+    return {line.strip() for line in out.splitlines() if line.strip()}
+
+
+def paper_card_dirs(records: list[dict], existing: set[str] | None = None) -> set[str]:
+    """从全历史新增文件里识别「论文卡片目录」，返回目录相对路径集合。
+
+    判定：cards/**/README.md 曾以 A 新增，且同目录还新增过 reading-notes.md
+    或 translation.md（模板三件套）。三件套允许分多次提交补齐，所以用全历史
+    的 A 文件集合判断，而不是只看单条提交。
+
+    existing 传入 current_files() 的结果时，只保留 README.md 现在还存在的卡片：
+      - 新增后又删掉的占位目录不计入（否则建骨架会虚增几十篇）；
+      - 被 Revert 后重新加回的目录仍算 1 篇（路径相同，set 去重）；
+      - 传 None 则退回「全历史新增过就算」，用于不关心仓库现状的场景。
+
+    自动排除：
+      - 一级分类页 cards/<NN>-xxx/README.md（只有 3 段路径）；
+      - 子方向索引页、历史遗留主题页（只有 README.md，没有三件套）；
+      - 根 README.md 等 cards/ 之外的文件。
+    """
+    added: set[str] = set()
+    for r in records:
+        for status, path in r["files"]:
+            if status.startswith("A"):
+                added.add(path)
+
+    readmes = [
+        p for p in added
+        if p.startswith("cards/") and p.endswith("/README.md")
+    ]
+    dirs: set[str] = set()
+    for p in readmes:
+        parts = p.split("/")
+        # cards/00-llm/README.md 这类一级分类页：路径只有 3 段
+        if len(parts) == 3 and parts[1][:2].isdigit():
+            continue
+        if existing is not None and p not in existing:
+            continue
+        parent = p.rsplit("/", 1)[0]
+        if any(parent + "/" + name in added for name in CARD_COMPANIONS):
+            dirs.add(parent)
+    return dirs
+
+
+def papers_in_record(record: dict, card_dirs: set[str]) -> set[str]:
+    """一条提交里「新提交的论文卡片目录」集合（按目录路径去重）。
+
+    只认 A 状态、且属于已识别卡片目录的 README.md；改索引、补翻译、
+    修格式等提交返回空集，不会被算成新篇。
+    """
+    found: set[str] = set()
+    for status, path in record["files"]:
+        if not status.startswith("A"):
+            continue
+        if not (path.startswith("cards/") and path.endswith("/README.md")):
+            continue
+        parent = path.rsplit("/", 1)[0]
+        if parent in card_dirs:
+            found.add(parent)
+    return found
 
 
 def gh_list(member: dict) -> list[str]:
@@ -180,9 +264,16 @@ def match_member(email: str, member: dict) -> bool:
     return False
 
 
-def aggregate(members, records, ignore_patterns, paper_pattern):
+def aggregate(members, records, ignore_patterns, card_dirs):
+    """统计窗口内每人的「提交次数」和「新增论文篇数」。
+
+    提交次数：每个非机器人提交计 1 次，与口径调整前一致。
+    新增篇数：只认 A 状态且属于论文卡片目录的 README.md，按目录路径去重。
+      不再解析 commit message —— 一个提交里新增几张卡片就算几篇，
+      复数 / 特殊写法 / 批量上传都能覆盖；同一篇被 Revert 后重新加回，
+      目录路径相同，set 去重后仍只算 1 篇。
+    """
     patterns = [re.compile(p, re.I) for p in ignore_patterns]
-    paper_re = re.compile(paper_pattern, re.I)
 
     def ignored(email: str, name: str) -> bool:
         return any(p.search(email) or p.search(name) for p in patterns)
@@ -196,14 +287,7 @@ def aggregate(members, records, ignore_patterns, paper_pattern):
         if ignored(email, r["name"]):
             continue
         counts[email] = counts.get(email, 0) + 1
-        # 篇数按 commit 信息里的「add paper card for <论文名>」统计，同名论文多次改只算一篇。
-        # 不按文件路径统计：重构目录、批量补充翻译会产生大量 A/M 文件，会把篇数算飞。
-        hit = paper_re.search(r["subject"])
-        if hit:
-            title = r["subject"][hit.end():].strip().lower() or r["subject"].lower()
-            papers.setdefault(email, set()).add(title)
-        else:
-            papers.setdefault(email, set())
+        papers.setdefault(email, set()).update(papers_in_record(r, card_dirs))
         names.setdefault(email, r["name"])
 
     stats: dict[str, dict] = {}
@@ -225,27 +309,28 @@ def aggregate(members, records, ignore_patterns, paper_pattern):
     return stats, unmatched, names
 
 
-def cumulative_papers(members, subjects, ignore_patterns, paper_pattern) -> dict[str, int]:
-    """每个成员截至统计月末的历史累计篇数（同名论文只算一次）。"""
+def cumulative_papers(members, records, ignore_patterns, card_dirs) -> dict[str, int]:
+    """每个成员截至统计月末的历史累计篇数（按卡片目录路径去重，同一篇只算一次）。
+
+    与 aggregate() 共用 paper_card_dirs / papers_in_record，本月篇数与累计
+    篇数口径完全一致，不会再出现「本月 6 篇、累计 3 篇」这类互相打架的数字。
+    """
     patterns = [re.compile(p, re.I) for p in ignore_patterns]
-    paper_re = re.compile(paper_pattern, re.I)
 
     by_email: dict[str, set[str]] = {}
-    for email, name, subject in subjects:
-        if any(p.search(email) or p.search(name) for p in patterns):
+    for r in records:
+        if any(p.search(r["email"]) or p.search(r["name"]) for p in patterns):
             continue
-        hit = paper_re.search(subject)
-        if not hit:
-            continue
-        title = subject[hit.end():].strip().lower() or subject.lower()
-        by_email.setdefault(email, set()).add(title)
+        found = papers_in_record(r, card_dirs)
+        if found:
+            by_email.setdefault(r["email"], set()).update(found)
 
     result: dict[str, int] = {}
     for m in members:
         titles: set[str] = set()
-        for email, names in by_email.items():
+        for email, dirs in by_email.items():
             if match_member(email, m):
-                titles |= names
+                titles |= dirs
         result[m["name"]] = len(titles)
     return result
 
@@ -260,6 +345,9 @@ def render(cfg, start, end, stats, unmatched, names, tz_hours, cumulative=None) 
     markdown：有标题和加粗，但官方明确「Markdown 类型 @ 人员不支持高亮」，
               手机上只会显示成 @手机号 原文，不渲染成昵称。
     两种类型正文里的 @ 都必须写手机号——钉钉只认这个，写 @姓名 连通知都不会触发。
+
+    未匹配到成员名单的邮箱不在正文展示（用户要求删掉那两段提示），只在 main() 的
+    本地日志里打一行。unmatched / names 参数保留是为了不破坏调用方签名。
     """
     cumulative = cumulative or {}
     show_cum = cfg.get("show_cumulative_papers", True)
@@ -298,12 +386,6 @@ def render(cfg, start, end, stats, unmatched, names, tz_hours, cumulative=None) 
         f"{b('覆盖范围')}：全部分支，已排除合并提交与机器人",
     ]))
 
-    if unmatched:
-        blocks.append(
-            f"{b('统计口径提示')}：有 {len(unmatched)} 个邮箱没能匹配到任何成员，"
-            f"对应提交未计入个人名下，下面的名单可能因此失真，请把邮箱补进成员名单"
-        )
-
     miss = [b(f"上月未提交（{len(missing)} 人）")]
     miss += [line(at(n)) for n in missing] if missing else [line("无，全员都有提交")]
     blocks.append("\n".join(miss))
@@ -317,20 +399,6 @@ def render(cfg, start, end, stats, unmatched, names, tz_hours, cumulative=None) 
         total_c = sum(s["commits"] for _, s in active)
         tail = f" ｜ 累计 {sum(cumulative.get(n, 0) for n, _ in active)} 篇" if show_cum else ""
         rows.append(line(b(f"合计：{total_p} 篇 / {total_c} 次{tail}")))
-        blocks.append("\n".join(rows))
-
-    if unmatched:
-        known = {m["name"] for m in cfg["members"]}
-        rows = [b(f"未匹配到成员名单的邮箱（{len(unmatched)} 个）")]
-        for email, n in sorted(unmatched.items(), key=lambda x: -x[1]):
-            who = names.get(email, "")
-            if who and who in known:
-                note = f"（{who}，同名成员，建议加入其 emails）"
-            elif who:
-                note = f"（{who}）"
-            else:
-                note = ""
-            rows.append(line(f"{email}{note}：{n} 次"))
         blocks.append("\n".join(rows))
 
     footer = cfg.get("message_footer", "").strip()
@@ -447,24 +515,37 @@ def main() -> int:
     start, end = month_range(tz_hours, args.month)
     log(f"统计区间：{start:%Y-%m-%d} ~ {end - timedelta(days=1):%Y-%m-%d}")
 
+    only_existing = cfg.get("only_count_existing_cards", True)
     with tempfile.TemporaryDirectory() as tmp:
         repo = prepare_repo(cfg, tmp)
-        records = git_records(repo, start, end)
-        subjects = git_subjects(repo, end) if cfg.get("show_cumulative_papers", True) else []
+        all_records = git_records(repo)
+        existing = current_files(repo) if only_existing else None
 
+    card_dirs = paper_card_dirs(all_records, existing)
+    scope = "仅现存卡片" if only_existing else "全历史新增（含已删除）"
+    log(f"识别到论文卡片目录：{len(card_dirs)} 个（口径：{scope}）")
+    records = in_window(all_records, start, end)
     log(f"窗口内有效提交：{len(records)} 条")
+
     stats, unmatched, names = aggregate(
         cfg["members"],
         records,
         cfg.get("ignore_patterns", []),
-        cfg.get("paper_commit_pattern", r"add\s+paper\s*card"),
+        card_dirs,
     )
-    cumulative = cumulative_papers(
-        cfg["members"],
-        subjects,
-        cfg.get("ignore_patterns", []),
-        cfg.get("paper_commit_pattern", r"add\s+paper\s*card"),
-    )
+    cumulative = {}
+    if cfg.get("show_cumulative_papers", True):
+        cumulative = cumulative_papers(
+            cfg["members"],
+            before(all_records, end),
+            cfg.get("ignore_patterns", []),
+            card_dirs,
+        )
+    if unmatched:
+        detail = "、".join(
+            f"{email}({n} 次)" for email, n in sorted(unmatched.items(), key=lambda x: -x[1])
+        )
+        log(f"提示：{len(unmatched)} 个邮箱未匹配到成员名单，未计入个人名下（正文不展示）：{detail}")
     text = render(cfg, start, end, stats, unmatched, names, tz_hours, cumulative)
 
     if args.dry_run:
