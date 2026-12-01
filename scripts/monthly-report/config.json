@@ -5,7 +5,7 @@
   "also_report_submitters": true,
   "msgtype": "text",
   "show_cumulative_papers": true,
-  "paper_commit_pattern": "add\\s+paper\\s*card",
+  "only_count_existing_cards": true,
   "title_prefix": "",
   "ignore_patterns": [
     "\\[bot\\]@",
