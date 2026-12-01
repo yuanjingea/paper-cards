@@ -2,8 +2,10 @@ name: 月度提交月报
 
 on:
   schedule:
-    # 每月 1 号 UTC 01:00 = 北京时间 09:00（cron 用 UTC，注意换算）
-    - cron: "0 1 1 * *"
+    # 每月 1 号 UTC 01:25 = 北京时间 09:25（cron 用 UTC，注意换算）
+    # 故意避开整点：整点+月初是全球月度任务最集中的时段，GitHub 高负载时
+    # 会丢弃排队中的定时任务，12-01 那次 09:00 就是这么被漏掉的。
+    - cron: "25 1 1 * *"
   workflow_dispatch:
     inputs:
       month:
