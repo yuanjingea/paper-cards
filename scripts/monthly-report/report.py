@@ -480,6 +480,19 @@ def load_members(cfg: dict, members_file: str | None) -> list[dict]:
     return members
 
 
+MOBILE_RE = re.compile(r"(?<!\d)(\d{3})\d{4}(\d{4})(?!\d)")
+
+
+def redact_mobiles(text: str) -> str:
+    """把 11 位手机号脱敏成 138****5678。
+
+    --dry-run 的内容会打到终端或 CI 日志，而仓库是公开的、Actions 日志人人可看，
+    正文里成排的 @手机号 等于把成员联系方式公开出去。所以 dry-run 默认脱敏；
+    确实要核对原号码时设 DRY_RUN_REDACT=0。
+    """
+    return MOBILE_RE.sub(r"\1****\2", text)
+
+
 def export_members(members: list[dict]) -> str:
     """输出可直接粘进 GitHub Secret 的单行 JSON。"""
     return json.dumps(members, ensure_ascii=False, separators=(",", ":"))
@@ -549,7 +562,11 @@ def main() -> int:
     text = render(cfg, start, end, stats, unmatched, names, tz_hours, cumulative)
 
     if args.dry_run:
-        print(text)
+        # 默认脱敏：Actions 日志公开，不能把成排手机号打出去
+        if os.environ.get("DRY_RUN_REDACT", "1") == "0":
+            print(text)
+        else:
+            print(redact_mobiles(text))
         return 0
 
     webhook = os.environ.get(cfg.get("dingtalk_webhook_env", "DINGTALK_WEBHOOK"), "").strip()
