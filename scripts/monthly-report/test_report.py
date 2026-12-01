@@ -276,6 +276,22 @@ class TestWindowHelpers(unittest.TestCase):
         self.assertEqual(len(report.before(rs, mid)), 1)
 
 
+class TestDryRunRedaction(unittest.TestCase):
+    """dry-run 打印默认脱敏：Actions 日志公开，不能泄露成员手机号。"""
+
+    def test_mobile_masked(self):
+        text = "上月未提交（2 人）\n@13812345678\n@15900001111"
+        out = report.redact_mobiles(text)
+        self.assertIn("@138****5678", out)
+        self.assertIn("@159****1111", out)
+        self.assertNotIn("13812345678", out)
+        self.assertNotIn("15900001111", out)
+
+    def test_other_numbers_untouched(self):
+        text = "统计区间：2026-11-01 ~ 2026-11-30 ｜ 参与统计：16 人 ｜ 提交总数：20 次 ｜ 累计：14 篇"
+        self.assertEqual(report.redact_mobiles(text), text)
+
+
 class TestNoSideEffects(unittest.TestCase):
     def test_stat_and_render_never_call_dingtalk(self):
         """统计 + 渲染整条链路都不会触发推送。"""
