@@ -67,6 +67,7 @@
 | [RT-2](cards/03-embodied-llm/rt-2/) | CoRL 2023 | [📄 原文](https://arxiv.org/abs/2307.15818) | [📝 深度阅读](cards/03-embodied-llm/rt-2/reading-notes.md) | [🌐 翻译](cards/03-embodied-llm/rt-2/translation.md) | - |
 | [OpenVLA](cards/03-embodied-llm/openvla/) | CoRL 2024 | [📄 原文](https://arxiv.org/abs/2406.09246) | [📝 深度阅读](cards/03-embodied-llm/openvla/reading-notes.md) | [🌐 翻译](cards/03-embodied-llm/openvla/translation.md) | [💻 代码](https://github.com/openvla/openvla) |
 | [EgoX: Egocentric Cross-Embodiment Manipulation with Embodiment Dreaming](cards/03-embodied-llm/egox-egocentric-cross-embodiment-manipulation-with-embodiment-dreaming/) | arXiv 预印本 2026 | [📄 原文](https://arxiv.org/abs/2611.16728) | [📝 深度阅读](cards/03-embodied-llm/egox-egocentric-cross-embodiment-manipulation-with-embodiment-dreaming/reading-notes.md) | [🌐 翻译](cards/03-embodied-llm/egox-egocentric-cross-embodiment-manipulation-with-embodiment-dreaming/translation.md) | - |
+| [Lento 1.0: Unlocking Real-time Generalist Robot-Use Agents via Minimal-Complete Interfaces](cards/03-embodied-llm/lento-10-unlocking-real-time-generalist-robot-use-agents-via-minimal-complete-interfaces/) | arXiv 技术报告 2026-12-14 | [📄 原文](https://arxiv.org/abs/2612.18627) | [📝 深度阅读](cards/03-embodied-llm/lento-10-unlocking-real-time-generalist-robot-use-agents-via-minimal-complete-interfaces/reading-notes.md) | [🌐 翻译](cards/03-embodied-llm/lento-10-unlocking-real-time-generalist-robot-use-agents-via-minimal-complete-interfaces/translation.md) | [💻 代码](https://github.com/RLinf/RPent) |
 
 ---
 
