@@ -6,7 +6,7 @@
 
 | 论文 | 会议/年份 | 原文 | 深度阅读 | 翻译 | 代码 |
 |------|----------|------|---------|------|------|
-| _待补充_ | - | - | - | - | - |
+| [LinkAgent 1.0: Bridging Continuous Human-Robot Interaction and Long-Horizon Embodied Task Execution](linkagent-10-bridging-continuous-human-robot-interaction-and-long-horizon-embodied-task-execution/) | arXiv 技术报告 2026-12-14 | [📄 原文](https://arxiv.org/abs/2612.22771) | [📝 深度阅读](linkagent-10-bridging-continuous-human-robot-interaction-and-long-horizon-embodied-task-execution/reading-notes.md) | [🌐 翻译](linkagent-10-bridging-continuous-human-robot-interaction-and-long-horizon-embodied-task-execution/translation.md) | - |
 | _待补充_ | - | - | - | - | - |
 | _待补充_ | - | - | - | - | - |
 
