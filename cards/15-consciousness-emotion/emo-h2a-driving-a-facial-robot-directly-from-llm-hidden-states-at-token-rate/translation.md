@@ -255,6 +255,35 @@ $$
 
 ---
 
+## 📚 参考文献（中文注释）
+
+> 按原文编号排列，每条注释说明它在本文中的**具体作用**（为什么被引），不逐字翻译书目信息。
+
+- **[1] Mishra, Verdonschot 等.** *Real-time emotion generation in human–robot dialogue using large language models.* Frontiers in Robotics and AI, 10:1271610, 2023. —— 整轮级情绪标签的**主基线**：回复生成完后指派六类之一并保持整轮。
+- **[2] Antony, Stiber, Huang.** *Xpress: A System for Dynamic, Context-Aware Robot Facial Expressions using Language Models.* HRI 2025, pp. 958–967. —— 另一组强基线（Xpress-Turn / Xpress-Story），分段关键帧方案，用来证明"句内有变化"仍不够。
+- **[3] Hu, Chen, Lin 等.** *Human–robot facial coexpression.* Science Robotics, 9(88):eadi4724, 2024. —— **Emo**：26 作动器表情机器人上的自监督视觉→电机共表达，代表"视觉模仿"路线。
+- **[4] Li, Cao, Wu, Yang, Yu.** *X2C: A dataset featuring nuanced facial expressions for realistic humanoid imitation.* arXiv:2505.11146, 2025. —— Ameca 上 30 通道连续表情数据集，同为视觉模仿路线。
+- **[5] Cherakara 等.** *FurChat: An embodied conversational agent using LLMs…* SIGDIAL 2023, pp. 588–592. —— LLM + 离散表情标签的代表系统。
+- **[6] Reichman, Avsian, Heck.** *Emotions Where Art Thou: Understanding and Characterizing the Emotional Latent Space of Large Language Models.* ICLR 2026（arXiv:2510.22042）. —— 本文的**思想依据**：隐空间存在跨层情绪流形，可做 latent steering。
+- **[7] Breazeal.** *Designing Sociable Robots.* MIT Press, 2002. —— Kismet：早期规则驱动的表情机器人（眼/眉/耳/唇）。
+- **[8] Ekman, Friesen.** *Facial Action Coding System.* 1978. —— FACS 与基本情绪类别，离散标签路线的理论源头。
+- **[9] Lee, Jung, Kang, Hahn.** *Developing social robots with empathetic non-verbal cues using large language models.* arXiv:2308.16529, 2023. —— SAFE，整轮级标签方案。
+- **[10] Kang, Ben Moussa, Magnenat-Thalmann.** *Nadine: A large language model-driven intelligent social robot…* CAVW, 35(4):e2290, 2024. —— Nadine，整轮级标签方案。
+- **[11] Abbo, Janssens 等.** *Expressive Furhat: Generating real-time facial expressions for human–robot dialogue with LLMs.* HRI 2025 Companion. —— 结构化提示生成更细粒度表情标签。
+- **[12] Russell.** *A circumplex model of affect.* JPSP, 39(6):1161–1178, 1980. —— 效价–唤醒二维环形模型；FKCN 原型的布局依据。
+- **[13] Russell, Mehrabian.** *Evidence for a three-factor theory of emotions.* J. Res. Pers., 11(3):273–294, 1977. —— VAD 三维模型的**理论出处**（公式与坐标的语义来源）。
+- **[14] Mohammad.** *Obtaining reliable human ratings of valence, arousal, and dominance for 20,000 English words.* ACL 2018, pp. 174–184. —— **NRC-VAD 词典**：既提供构造轴的极词，也提供第 IV-C 节的评测真值。
+- **[15] Tigges 等.** *Language models linearly represent sentiment.* BlackboxNLP 2024, pp. 58–87. —— 用对比句对从残差流取线性情感方向；本文以"无训练"方式绕开其语料依赖。
+- **[16] Han, Lin, Song.** *A design for smooth transition of robotic emotional states.* IEEE ARSO 2010, pp. 1–6. —— **FKCN** 模糊聚类到表情权重映射的原始方法。
+- **[17] Bradley, Lang.** *Measuring emotion: The self-assessment manikin and the semantic differential.* 1994. —— 支配维度在情感判断中方差较小的依据。
+- **[18] Sutton, Herbert, Clark.** *Valence, arousal, and dominance ratings for facial stimuli.* QJEP, 72(8):2046–2055, 2019. —— 面部刺激评分中支配的评分者一致性最低，因此不作动它。
+- **[19] Mehrabian.** *Significance of posture and position in the communication of attitude and status relationships.* Psychol. Bull., 71(5):359–369, 1969. —— 支配在经典上由**姿态**承载，与面部表情弱相关。
+- **[20] Cheong, Jolly, Xie 等.** *Py-Feat: Python facial expression analysis toolbox.* Affective Science, 4(4):781–796, 2023. —— 外部相机读脸的独立测量工具（四条动态条件共用同一把尺）。
+- **[21] Abu Farha, Oprea 等.** *SemEval-2022 Task 6: iSarcasmEval…* SemEval 2022, pp. 802–814. —— 第 IV-D 节 200 组反讽三元组的语境数据来源。
+- **[22] Leggitt, Gibbs.** *Emotional reactions to verbal irony.* Discourse Processes, 29(1):1–24, 2000. —— 反讽导致"评价性下移"的心理学依据，用来解释 ΔV 的方向。
+
+---
+
 ## 📎 附录 (Appendix)
 
 原文无附录。完整参考文献见 [arXiv:2611.23932](https://arxiv.org/abs/2611.23932)。
