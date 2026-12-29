@@ -209,7 +209,7 @@
 
 | 论文 | 会议/年份 | 原文 | 深度阅读 | 翻译 | 代码 |
 |------|----------|------|---------|------|------|
-| _待补充_ | - | - | - | - | - |
+| [Emo-H2A: Driving a Facial Robot Directly from LLM Hidden States at Token Rate](cards/15-consciousness-emotion/emo-h2a-driving-a-facial-robot-directly-from-llm-hidden-states-at-token-rate/) | arXiv 预印本 2026-11-18 | [📄 原文](https://arxiv.org/abs/2611.23932) | [📝 深度阅读](cards/15-consciousness-emotion/emo-h2a-driving-a-facial-robot-directly-from-llm-hidden-states-at-token-rate/reading-notes.md) | [🌐 翻译](cards/15-consciousness-emotion/emo-h2a-driving-a-facial-robot-directly-from-llm-hidden-states-at-token-rate/translation.md) | - |
 | _待补充_ | - | - | - | - | - |
 | _待补充_ | - | - | - | - | - |
 
